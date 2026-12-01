@@ -1,6 +1,14 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", iniciarFormularioLivro);
+
+
+async function iniciarFormularioLivro() {
 
     const formulario = document.getElementById("form-livro");
+
+    if (!formulario) {
+        console.error("Formulário de livro não encontrado.");
+        return;
+    }
 
     // Verifica se existe um ID na URL
     const parametros = new URLSearchParams(window.location.search);
@@ -9,45 +17,58 @@ document.addEventListener("DOMContentLoaded", () => {
     // Verifica se estamos editando
     const modoEdicao = Boolean(idLivro);
 
+
     // ------------------------------------------
     // 1. Carregamento dos dados para edição
     // ------------------------------------------
 
     if (modoEdicao) {
 
-        const livro = obterLivroPorId(idLivro);
+        try {
 
-        if (!livro) {
-            alert("Livro não encontrado.");
+            const livro = await obterLivroPorId(idLivro);
+
+            if (!livro) {
+                alert("Livro não encontrado.");
+                window.location.href = "estante.html";
+                return;
+            }
+
+            // Preenche os campos do formulário
+            document.getElementById("titulo").value = livro.titulo;
+            document.getElementById("autor").value = livro.autor;
+            document.getElementById("genero").value = livro.genero;
+            document.getElementById("paginas").value = livro.paginas;
+            document.getElementById("paginaAtual").value = livro.paginaAtual;
+            document.getElementById("status").value = livro.status;
+            document.getElementById("avaliacao").value = livro.avaliacao;
+            document.getElementById("anoPlanejado").value = livro.anoPlanejado;
+            document.getElementById("resenha").value = livro.resenha;
+
+            // Altera o título da página
+            const tituloPagina = document.querySelector(".main-content h2");
+
+            if (tituloPagina) {
+                tituloPagina.textContent = "Editar livro";
+            }
+
+        } catch (erro) {
+
+            console.error("Erro ao carregar livro:", erro);
+
+            alert("Não foi possível carregar os dados do livro.");
+
             window.location.href = "estante.html";
             return;
         }
-
-        // Preenche os campos do formulário
-        document.getElementById("titulo").value = livro.titulo;
-        document.getElementById("autor").value = livro.autor;
-        document.getElementById("genero").value = livro.genero;
-        document.getElementById("paginas").value = livro.paginas;
-        document.getElementById("paginaAtual").value = livro.paginaAtual;
-        document.getElementById("status").value = livro.status;
-        document.getElementById("avaliacao").value = livro.avaliacao;
-        document.getElementById("anoPlanejado").value = livro.anoPlanejado;
-        document.getElementById("resenha").value = livro.resenha;
-
-        // Altera o título da página
-        const tituloPagina = document.querySelector(".main-content h2");
-
-        if (tituloPagina) {
-            tituloPagina.textContent = "Editar livro";
-        }
-
     }
+
 
     // ------------------------------------------
     // 2. Envio do formulário
     // ------------------------------------------
 
-    formulario.addEventListener("submit", (evento) => {
+    formulario.addEventListener("submit", async (evento) => {
 
         evento.preventDefault();
 
@@ -63,7 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
             resenha: document.getElementById("resenha").value
         };
 
+
         // Validações
+
         if (!dadosLivro.titulo.trim()) {
             alert("Por favor, informe o título do livro.");
             return;
@@ -88,17 +111,28 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+
+        const botaoEnviar = formulario.querySelector(
+            'button[type="submit"]'
+        );
+
+        botaoEnviar.disabled = true;
+
         try {
 
             if (modoEdicao) {
 
-                editarLivro(idLivro, dadosLivro);
+                const atualizado = await editarLivro(idLivro, dadosLivro);
+
+                if (!atualizado) {
+                    throw new Error("Livro não encontrado ou sem permissão para edição.");
+                }
 
                 alert("Livro atualizado com sucesso!");
 
             } else {
 
-                cadastrarLivro(dadosLivro);
+                await cadastrarLivro(dadosLivro);
 
                 alert("Livro cadastrado com sucesso!");
 
@@ -110,10 +144,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Erro ao salvar livro:", erro);
 
-            alert("Não foi possível salvar o livro. Tente novamente.");
+            alert(
+                erro.message ||
+                "Não foi possível salvar o livro. Tente novamente."
+            );
+
+        } finally {
+
+            botaoEnviar.disabled = false;
 
         }
 
     });
 
-});
+}

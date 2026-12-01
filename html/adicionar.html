@@ -28,7 +28,7 @@
     <aside class="sidebar">
 
         <div class="logo">
-            <span class="logo-icon">✧𐦉</span>
+            <span class="logo-icon">✧</span>
             <h1>Biblioteca</h1>
         </div>
 
@@ -112,6 +112,8 @@
                         <option value="Clássico">Clássico</option>
                         <option value="Ficção científica">Ficção científica</option>
                         <option value="Não ficção">Não ficção</option>
+                        <option value="Distopia">Distopia</option>
+                        <option value="HQs/Mangas">HQs/Mangas</option>
                         <option value="Outro">Outro</option>
 
                     </select>
@@ -200,7 +202,7 @@
 
                 </div>
 
-                <div class="form-group">
+                <div class="form-group full-width">
 
                     <label for="resenha">Anotações ou resenha</label>
 
@@ -291,11 +293,20 @@
 
     </div>
 
-    <!-- JavaScript -->
-    <script src="../js/storage.js"></script>
-    <script src="../js/livros.js"></script>
-    <script src="../js/adicionar.js"></script>
-    <script src="../js/acessibilidade.js"></script>
+    <!-- Biblioteca Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Conexão com Supabase -->
+<script src="../js/supabase.js"></script>
+
+<!-- Gerenciamento de livros -->
+<script src="../js/livros.js"></script>
+
+<!-- Formulário de livros -->
+<script src="../js/adicionar.js"></script>
+
+<!-- Acessibilidade -->
+<script src="../js/acessibilidade.js"></script>
 
 </body>
 </html>

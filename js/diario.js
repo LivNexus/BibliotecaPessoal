@@ -2,7 +2,7 @@ const CHAVE_DIARIO = "bibliothecaAthenae_diario";
 
 document.addEventListener("DOMContentLoaded", iniciarDiario);
 
-function iniciarDiario() {
+async function iniciarDiario() {
 
     const formulario = document.getElementById("form-diario");
     const seletorLivro = document.getElementById("livro-diario");
@@ -12,12 +12,20 @@ function iniciarDiario() {
 
     const listaAnotacoes = document.getElementById("lista-anotacoes");
 
-    const botaoAnterior = document.getElementById("anotacao-anterior");
-    const botaoProximo = document.getElementById("proxima-anotacao");
-    const botaoVerTudo = document.getElementById("alternar-visualizacao");
+    if (
+        !formulario ||
+        !seletorLivro ||
+        !campoTitulo ||
+        !campoData ||
+        !campoTexto ||
+        !listaAnotacoes
+    ) {
+        console.error("Elementos do Diário Literário não encontrados.");
+        return;
+    }
 
-    let indiceAtual = 0;
-    let mostrarTodas = false;
+    // Armazena os livros carregados do Supabase
+    let livrosCadastrados = [];
 
     // Recupera as anotações salvas
     function obterAnotacoes() {
@@ -29,7 +37,10 @@ function iniciarDiario() {
         }
 
         try {
-            return JSON.parse(dados);
+            const anotacoes = JSON.parse(dados);
+
+            return Array.isArray(anotacoes) ? anotacoes : [];
+
         } catch (erro) {
             console.error("Erro ao recuperar as anotações:", erro);
             return [];
@@ -43,28 +54,37 @@ function iniciarDiario() {
             CHAVE_DIARIO,
             JSON.stringify(anotacoes)
         );
-
     }
 
     // Preenche o seletor com os livros cadastrados
-    function carregarLivros() {
+    async function carregarLivros() {
 
-        const livros = obterLivros();
+        try {
 
-        seletorLivro.innerHTML =
-            '<option value="">Selecione um livro</option>';
+            livrosCadastrados = await obterLivros();
 
-        livros.forEach(livro => {
+            seletorLivro.innerHTML =
+                '<option value="">Selecione um livro</option>';
 
-            const opcao = document.createElement("option");
+            livrosCadastrados.forEach(livro => {
 
-            opcao.value = livro.id;
-            opcao.textContent = livro.titulo;
+                const opcao = document.createElement("option");
 
-            seletorLivro.appendChild(opcao);
+                opcao.value = livro.id;
+                opcao.textContent = livro.titulo;
 
-        });
+                seletorLivro.appendChild(opcao);
+            });
 
+        } catch (erro) {
+
+            console.error("Erro ao carregar os livros:", erro);
+
+            seletorLivro.innerHTML =
+                '<option value="">Não foi possível carregar os livros</option>';
+
+            throw erro;
+        }
     }
 
     // Define a data atual como padrão
@@ -77,7 +97,6 @@ function iniciarDiario() {
         const dia = String(hoje.getDate()).padStart(2, "0");
 
         campoData.value = `${ano}-${mes}-${dia}`;
-
     }
 
     // Formata a data para o padrão brasileiro
@@ -86,16 +105,16 @@ function iniciarDiario() {
         const [ano, mes, dia] = data.split("-");
 
         return `${dia}/${mes}/${ano}`;
-
     }
 
     // Cria uma nova anotação
     function criarAnotacao(dados) {
 
         const anotacoes = obterAnotacoes();
-        const livros = obterLivros();
 
-        const livro = livros.find(item => item.id === dados.livroId);
+        const livro = livrosCadastrados.find(
+            item => item.id === dados.livroId
+        );
 
         const novaAnotacao = {
 
@@ -112,13 +131,11 @@ function iniciarDiario() {
             data: dados.data,
 
             texto: dados.texto
-
         };
 
         anotacoes.push(novaAnotacao);
 
         salvarAnotacoes(anotacoes);
-
     }
 
     // Cria o cartão de uma anotação
@@ -159,10 +176,9 @@ function iniciarDiario() {
         artigo.appendChild(botaoExcluir);
 
         return artigo;
-
     }
 
-    // Exibe as anotações
+    // Exibe todas as anotações
     function exibirAnotacoes() {
 
         const anotacoes = obterAnotacoes();
@@ -180,12 +196,7 @@ function iniciarDiario() {
 
             listaAnotacoes.appendChild(mensagem);
 
-            botaoAnterior.hidden = true;
-            botaoProximo.hidden = true;
-            botaoVerTudo.hidden = true;
-
             return;
-
         }
 
         // Organiza as anotações da mais recente para a mais antiga
@@ -195,50 +206,13 @@ function iniciarDiario() {
 
         });
 
-        // Mantém o índice dentro dos limites disponíveis
-        indiceAtual = Math.min(
-            indiceAtual,
-            anotacoesOrdenadas.length - 1
-        );
-
-        // Cria os cartões
+        // Exibe todos os cartões
         anotacoesOrdenadas.forEach(anotacao => {
 
             const card = criarCardAnotacao(anotacao);
 
             listaAnotacoes.appendChild(card);
-
         });
-
-        // Atualiza os botões de navegação
-        botaoAnterior.hidden =
-            mostrarTodas || anotacoes.length <= 1;
-
-        botaoProximo.hidden =
-            mostrarTodas || anotacoes.length <= 1;
-
-        botaoVerTudo.hidden = anotacoes.length <= 1;
-
-        botaoVerTudo.textContent =
-            mostrarTodas ? "Ver menos" : "Ver tudo";
-
-        // Alterna entre carrossel e visualização completa
-        listaAnotacoes.classList.toggle(
-            "show-all",
-            mostrarTodas
-        );
-
-        if (!mostrarTodas) {
-
-            listaAnotacoes.style.transform =
-                `translateX(-${indiceAtual * 100}%)`;
-
-        } else {
-
-            listaAnotacoes.style.transform = "none";
-
-        }
-
     }
 
     // Exclui uma anotação
@@ -254,10 +228,7 @@ function iniciarDiario() {
 
         salvarAnotacoes(novaLista);
 
-        indiceAtual = 0;
-
         exibirAnotacoes();
-
     }
 
     // Evento de envio do formulário
@@ -270,7 +241,6 @@ function iniciarDiario() {
             alert("Selecione um livro para registrar sua anotação.");
 
             return;
-
         }
 
         const dados = {
@@ -282,7 +252,6 @@ function iniciarDiario() {
             data: campoData.value,
 
             texto: campoTexto.value.trim()
-
         };
 
         if (!dados.titulo || !dados.texto || !dados.data) {
@@ -290,7 +259,6 @@ function iniciarDiario() {
             alert("Preencha todos os campos.");
 
             return;
-
         }
 
         criarAnotacao(dados);
@@ -299,61 +267,24 @@ function iniciarDiario() {
 
         definirDataAtual();
 
-        indiceAtual = 0;
-        mostrarTodas = false;
-
         exibirAnotacoes();
 
         alert("Anotação salva com sucesso!");
-
-    });
-
-    // Navega para a anotação anterior
-    botaoAnterior.addEventListener("click", () => {
-
-        if (indiceAtual > 0) {
-
-            indiceAtual--;
-
-            exibirAnotacoes();
-
-        }
-
-    });
-
-    // Navega para a próxima anotação
-    botaoProximo.addEventListener("click", () => {
-
-        const anotacoes = obterAnotacoes();
-
-        if (indiceAtual < anotacoes.length - 1) {
-
-            indiceAtual++;
-
-            exibirAnotacoes();
-
-        }
-
-    });
-
-    // Alterna entre carrossel e visualização completa
-    botaoVerTudo.addEventListener("click", () => {
-
-        mostrarTodas = !mostrarTodas;
-
-        indiceAtual = 0;
-
-        exibirAnotacoes();
-
     });
 
     // Inicialização da página
-    carregarLivros();
-
     definirDataAtual();
 
     exibirAnotacoes();
 
-    console.log("Diário Literário carregado!");
+    try {
 
+        await carregarLivros();
+
+        console.log("Diário Literário carregado!");
+
+    } catch (erro) {
+
+        console.error("Não foi possível inicializar o Diário Literário.");
+    }
 }

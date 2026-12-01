@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", iniciarPlanejamento);
 
-function iniciarPlanejamento() {
+async function iniciarPlanejamento() {
 
     const seletorAno = document.getElementById("ano-selecionado");
     const areaLivros = document.getElementById("livros-planejados");
@@ -14,17 +14,26 @@ function iniciarPlanejamento() {
         return;
     }
 
+    // Armazena os livros carregados do Supabase
+    let livrosCadastrados = [];
+
     // Recupera os livros cadastrados
-    function carregarLivros() {
+    async function carregarLivros() {
 
-        const livros = obterLivros();
+        try {
+            livrosCadastrados = await obterLivros();
 
-        if (!Array.isArray(livros)) {
-            console.error("Não foi possível recuperar os livros.");
-            return [];
+            if (!Array.isArray(livrosCadastrados)) {
+                console.error("Não foi possível recuperar os livros.");
+                livrosCadastrados = [];
+            }
+
+            return livrosCadastrados;
+
+        } catch (erro) {
+            console.error("Erro ao carregar os livros:", erro);
+            throw erro;
         }
-
-        return livros;
     }
 
     // Normaliza os status
@@ -40,11 +49,10 @@ function iniciarPlanejamento() {
     // Filtra os livros pelo ano selecionado
     function obterLivrosDoAno() {
 
-        const livros = carregarLivros();
         const ano = seletorAno.value;
 
-        return livros.filter(livro =>
-            String(livro.anoPlanejado) === ano
+        return livrosCadastrados.filter(livro =>
+            String(livro.anoPlanejado || "") === ano
         );
     }
 
@@ -67,9 +75,17 @@ function iniciarPlanejamento() {
 
         }).length;
 
-        totalPlanejados.textContent = livros.length;
-        totalConcluidos.textContent = concluidos;
-        totalAndamento.textContent = andamento;
+        if (totalPlanejados) {
+            totalPlanejados.textContent = livros.length;
+        }
+
+        if (totalConcluidos) {
+            totalConcluidos.textContent = concluidos;
+        }
+
+        if (totalAndamento) {
+            totalAndamento.textContent = andamento;
+        }
     }
 
     // Cria os cartões dos livros
@@ -184,15 +200,32 @@ function iniciarPlanejamento() {
             const card = criarCardPlanejamento(livro);
 
             areaLivros.appendChild(card);
-
         });
     }
 
     // Atualiza a página quando o ano muda
     seletorAno.addEventListener("change", exibirPlanejamento);
 
-    // Exibição inicial
-    exibirPlanejamento();
+    // Carregamento inicial dos livros
+    try {
 
-    console.log("Planejamento de leitura carregado!");
+        await carregarLivros();
+
+        exibirPlanejamento();
+
+        console.log("Planejamento de leitura carregado!");
+
+    } catch (erro) {
+
+        areaLivros.innerHTML = "";
+
+        const mensagem = document.createElement("p");
+        mensagem.classList.add("empty-message");
+        mensagem.textContent =
+            "Não foi possível carregar os livros. Verifique sua conexão e tente novamente.";
+
+        areaLivros.appendChild(mensagem);
+
+        console.error("Erro ao carregar o planejamento:", erro);
+    }
 }

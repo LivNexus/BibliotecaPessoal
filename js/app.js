@@ -1,10 +1,17 @@
-// Arquivo principal
 
-document.addEventListener("DOMContentLoaded", () => {
+// ========================================
+// ARQUIVO PRINCIPAL DA BIBLIOTHECA ATHENAE
+// ========================================
+
+document.addEventListener("DOMContentLoaded", iniciarBiblioteca);
+
+
+async function iniciarBiblioteca() {
 
     console.log("Bibliotheca Athenae carregada!");
 
     let filtroAtual = "todos";
+    let livros = [];
 
     // Elementos do carrossel
     const carrossel = document.getElementById("book-grid");
@@ -12,42 +19,66 @@ document.addEventListener("DOMContentLoaded", () => {
     const botaoProximo = document.getElementById("carousel-next");
 
 
-    // Normaliza os status para facilitar a comparação
+    // ----------------------------------------
+    // Normaliza os status
+    // ----------------------------------------
+
     function normalizarStatus(status) {
-        return status.trim().toLowerCase();
+
+        return String(status ?? "")
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
     }
 
 
+    // ----------------------------------------
     // Atualiza os números do resumo
-    function atualizarResumo() {
+    // ----------------------------------------
 
-        const livros = obterLivros();
+    function atualizarResumo(listaLivros) {
 
-        const total = livros.length;
+        const total = listaLivros.length;
 
-        const lidos = livros.filter(livro =>
-            ["lido", "lidos"].includes(normalizarStatus(livro.status))
+        const lidos = listaLivros.filter(livro =>
+            ["lido", "lidos"].includes(
+                normalizarStatus(livro.status)
+            )
         ).length;
 
-        const lendo = livros.filter(livro =>
+        const lendo = listaLivros.filter(livro =>
             normalizarStatus(livro.status) === "lendo"
         ).length;
 
-        const queroLer = livros.filter(livro =>
+        const queroLer = listaLivros.filter(livro =>
             normalizarStatus(livro.status) === "quero ler"
         ).length;
 
-        document.getElementById("total-livros").textContent = total;
-        document.getElementById("total-lidos").textContent = lidos;
-        document.getElementById("total-lendo").textContent = lendo;
-        document.getElementById("total-quero-ler").textContent = queroLer;
+
+        const elementoTotal = document.getElementById("total-livros");
+        const elementoLidos = document.getElementById("total-lidos");
+        const elementoLendo = document.getElementById("total-lendo");
+        const elementoQueroLer = document.getElementById("total-quero-ler");
+
+
+        if (elementoTotal) elementoTotal.textContent = total;
+        if (elementoLidos) elementoLidos.textContent = lidos;
+        if (elementoLendo) elementoLendo.textContent = lendo;
+        if (elementoQueroLer) elementoQueroLer.textContent = queroLer;
+
     }
 
 
-    // Define a classe visual correspondente ao status
+    // ----------------------------------------
+    // Define a classe visual do status
+    // ----------------------------------------
+
     function obterClasseStatus(status) {
 
         const classes = {
+
             "lendo": "reading",
             "lido": "finished",
             "lidos": "finished",
@@ -57,17 +88,23 @@ document.addEventListener("DOMContentLoaded", () => {
             "pausado": "paused",
             "pausados": "paused",
             "relendo": "reading"
+
         };
 
         return classes[normalizarStatus(status)] || "";
+
     }
 
 
-    // Cria o card de um livro
+    // ----------------------------------------
+    // Cria o cartão de um livro
+    // ----------------------------------------
+
     function criarCardLivro(livro, indice) {
 
         const artigo = document.createElement("article");
         artigo.classList.add("book-card");
+
 
         // Capa do livro
         const capa = document.createElement("div");
@@ -80,7 +117,9 @@ document.addEventListener("DOMContentLoaded", () => {
             "cover-four"
         ];
 
-        capa.classList.add(estilosCapa[indice % estilosCapa.length]);
+        capa.classList.add(
+            estilosCapa[indice % estilosCapa.length]
+        );
 
         const tituloCapa = document.createElement("span");
         tituloCapa.textContent = livro.titulo;
@@ -111,10 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
             status.classList.add(classeStatus);
         }
 
-        status.textContent = livro.status;
+        status.textContent = livro.status || "Sem status";
 
 
-        // Montagem do card
+        // Montagem do cartão
         informacoes.appendChild(titulo);
         informacoes.appendChild(autor);
         informacoes.appendChild(status);
@@ -123,13 +162,16 @@ document.addEventListener("DOMContentLoaded", () => {
         artigo.appendChild(informacoes);
 
         return artigo;
+
     }
 
 
+    // ----------------------------------------
     // Atualiza o estado das setas do carrossel
+    // ----------------------------------------
+
     function atualizarControlesCarrossel() {
 
-        // Verifica se os elementos existem
         if (!carrossel || !botaoAnterior || !botaoProximo) {
             return;
         }
@@ -140,15 +182,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         botaoProximo.disabled =
             limite <= 2 || carrossel.scrollLeft >= limite - 2;
+
     }
 
 
+    // ----------------------------------------
     // Configura a navegação do carrossel
+    // ----------------------------------------
+
     function configurarCarrossel() {
 
         if (!carrossel || !botaoAnterior || !botaoProximo) {
             return;
         }
+
 
         // Volta para os livros anteriores
         botaoAnterior.addEventListener("click", () => {
@@ -186,12 +233,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    // ----------------------------------------
     // Exibe os livros na estante
+    // ----------------------------------------
+
     function exibirLivros() {
 
-        const livros = obterLivros();
+        if (!carrossel) {
+            return;
+        }
 
         carrossel.innerHTML = "";
+
 
         // Aplica o filtro selecionado
         const livrosFiltrados = livros.filter(livro => {
@@ -202,6 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return normalizarStatus(livro.status) ===
                 normalizarStatus(filtroAtual);
+
         });
 
 
@@ -221,10 +275,11 @@ document.addEventListener("DOMContentLoaded", () => {
             atualizarControlesCarrossel();
 
             return;
+
         }
 
 
-        // Cria os cards dinamicamente
+        // Cria os cartões dinamicamente
         livrosFiltrados.forEach((livro, indice) => {
 
             const card = criarCardLivro(livro, indice);
@@ -233,8 +288,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+
         // Retorna ao início quando o filtro muda
         carrossel.scrollLeft = 0;
+
 
         // Atualiza o estado das setas após renderizar
         requestAnimationFrame(() => {
@@ -244,7 +301,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    // ----------------------------------------
     // Configura os filtros da estante
+    // ----------------------------------------
+
     function configurarFiltros() {
 
         const botoes = document.querySelectorAll(".filter");
@@ -253,15 +313,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
             botao.addEventListener("click", () => {
 
-                filtroAtual = botao.dataset.status;
+                filtroAtual = botao.dataset.status || "todos";
+
 
                 // Atualiza o botão selecionado
                 botoes.forEach(item => {
+
                     item.classList.remove("active-filter");
+                    item.setAttribute("aria-pressed", "false");
+
                 });
 
                 botao.classList.add("active-filter");
+                botao.setAttribute("aria-pressed", "true");
 
+
+                // Atualiza os livros exibidos
                 exibirLivros();
 
             });
@@ -271,20 +338,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // Inicializa a página
-    function iniciarBiblioteca() {
+    // ----------------------------------------
+    // Busca os livros no Supabase
+    // ----------------------------------------
 
-        atualizarResumo();
+    try {
+
+        // Aguarda a resposta do banco de dados
+        livros = await obterLivros();
+
+        if (!Array.isArray(livros)) {
+            throw new Error("Os dados recebidos não são uma lista de livros.");
+        }
+
+
+        // Atualiza o resumo e o carrossel
+        atualizarResumo(livros);
 
         configurarCarrossel();
 
+        configurarFiltros();
+
         exibirLivros();
 
-        configurarFiltros();
+
+        console.log("Biblioteca carregada com sucesso!");
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar a biblioteca:", erro);
+
+
+        // Atualiza o resumo caso ocorra um erro
+        atualizarResumo([]);
+
+
+        // Exibe uma mensagem na página
+        if (carrossel) {
+
+            carrossel.innerHTML = "";
+
+            const mensagem = document.createElement("p");
+
+            mensagem.classList.add("empty-message");
+
+            mensagem.textContent =
+                "Não foi possível carregar sua biblioteca. Verifique sua conexão e tente novamente.";
+
+            carrossel.appendChild(mensagem);
+
+        }
 
     }
 
-
-    iniciarBiblioteca();
-
-});
+}

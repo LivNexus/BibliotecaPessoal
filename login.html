@@ -19,8 +19,9 @@
 
     <!-- CSS do projeto -->
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/acessibilidade.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/acessibilidade.css">
+
 </head>
 
 <body class="login-page">
@@ -32,26 +33,10 @@
             <!-- Identidade visual -->
             <header class="login-header">
 
-                <div class="login-emblem" aria-hidden="true">
-                    ♜
-                </div>
-
                 <h1 id="titulo-login">Bibliotheca Athenae</h1>
 
-                <p class="login-motto">
-                    Scientia, Sapientia et Memoria
-                </p>
-
-                <div class="login-divider" aria-hidden="true">
-                    ❧
-                </div>
-
-                <h2>Bem-vindo(a) de volta</h2>
-
-                <p class="login-description">
-                    Entre em sua biblioteca pessoal e continue sua jornada pelo conhecimento.
-                </p>
-
+                <h3>Bem-vindo(a) de volta</h3>
+                <p>Entre com suas credenciais para acessar sua biblioteca.</p>
             </header>
 
             <!-- Formulário -->
@@ -126,14 +111,9 @@
 
             </form>
 
-            <!-- Rodapé -->
             <footer class="login-footer">
 
-                <p>
-                    Um espaço dedicado à leitura, à memória e ao conhecimento.
-                </p>
-
-                <span>Bibliotheca Athenae © 2026</span>
+                <p>Não possui uma conta? <a href="cadastro.html">Cadastre-se</a></p>
 
             </footer>
 
@@ -204,9 +184,15 @@
 
     </div>
 
-    <!-- JavaScript -->
-    <script src="js/acessibilidade.js"></script>
-    <script src="js/login.js"></script>
+    <!-- Biblioteca do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Conexão com o Supabase -->
+<script src="js/supabase.js"></script>
+
+<!-- Scripts do projeto -->
+<script src="js/acessibilidade.js"></script>
+<script src="js/login.js"></script>
 
 </body>
 </html>

@@ -337,3 +337,201 @@
     }
 
 }
+
+/* =====================================
+   LOGIN - MODO ESCURO
+===================================== */
+
+/* Fundo da página */
+body.dark-theme.login-page {
+    background: #1C211D;
+    color: #F2EBDD;
+}
+
+/* Cartão principal */
+body.dark-theme .login-card {
+    background-color: #2B332D;
+    color: #F2EBDD;
+    border-color: #BFA875;
+}
+
+/* Cabeçalho */
+body.dark-theme .login-header h1,
+body.dark-theme .login-header h3 {
+    color: #E5D5AF;
+}
+
+body.dark-theme .login-header p {
+    color: #D0D5CA;
+}
+
+/* Formulário */
+body.dark-theme .form-group label {
+    color: #E5D5AF;
+}
+
+body.dark-theme .login-form .form-control {
+    background-color: #222923;
+    color: #F2EBDD;
+    border-color: #899785;
+}
+
+body.dark-theme .login-form .form-control::placeholder {
+    color: #C5CBBF;
+    opacity: 1;
+}
+
+/* Botão mostrar senha */
+body.dark-theme .password-toggle {
+    color: #D0D5CA;
+}
+
+body.dark-theme .password-toggle:hover {
+    color: #E5D5AF;
+}
+
+/* Manter sessão */
+body.dark-theme .remember-option {
+    color: #D0D5CA;
+}
+
+/* Botão entrar */
+body.dark-theme .login-button {
+    background-color: #566448;
+    color: #FFFFFF;
+    border-color: #BFA875;
+}
+
+/* Rodapé */
+body.dark-theme .login-footer {
+    border-color: #687767;
+}
+
+body.dark-theme .login-footer p {
+    color: #D0D5CA;
+}
+
+body.dark-theme .login-footer a,
+body.dark-theme .login-footer span {
+    color: #E5D5AF;
+}
+
+/* Mensagens */
+body.dark-theme .login-message.error {
+    background-color: #492D32;
+    color: #FFD9DD;
+    border-color: #A85F69;
+}
+
+body.dark-theme .login-message.success {
+    background-color: #263F32;
+    color: #C5F0D7;
+    border-color: #628D72;
+}
+
+/* =====================================
+   LOGIN - ALTO CONTRASTE
+===================================== */
+
+/* Fundo */
+body.high-contrast.login-page {
+    background: #FFFFFF;
+    color: #000000;
+}
+
+/* Cartão */
+body.high-contrast .login-card {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: none;
+}
+
+/* Cabeçalho */
+body.high-contrast .login-header h1,
+body.high-contrast .login-header h3,
+body.high-contrast .login-header p {
+    color: #000000;
+}
+
+/* Formulário */
+body.high-contrast .form-group label {
+    color: #000000;
+}
+
+body.high-contrast .login-form .form-control {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+body.high-contrast .login-form .form-control::placeholder {
+    color: #333333;
+    opacity: 1;
+}
+
+/* Mostrar senha */
+body.high-contrast .password-toggle {
+    color: #000000;
+    font-weight: 700;
+}
+
+/* Manter sessão */
+body.high-contrast .remember-option {
+    color: #000000;
+}
+
+/* Botão entrar */
+body.high-contrast .login-button {
+    background-color: #000000;
+    color: #FFFFFF;
+    border: 2px solid #000000;
+}
+
+/* Rodapé */
+body.high-contrast .login-footer {
+    border-color: #000000;
+}
+
+body.high-contrast .login-footer p,
+body.high-contrast .login-footer a,
+body.high-contrast .login-footer span {
+    color: #000000;
+}
+
+/* Mensagens */
+body.high-contrast .login-message.error {
+    background-color: #FFFFFF;
+    color: #8B0000;
+    border: 2px solid #8B0000;
+}
+
+body.high-contrast .login-message.success {
+    background-color: #FFFFFF;
+    color: #006400;
+    border: 2px solid #006400;
+}
+
+/* Painel de acessibilidade */
+body.high-contrast .accessibility-panel {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+body.high-contrast .accessibility-panel h2,
+body.high-contrast .accessibility-group h3 {
+    color: #000000;
+}
+
+body.high-contrast .accessibility-panel button {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+body.high-contrast .accessibility-panel button[aria-pressed="true"] {
+    background-color: #000000;
+    color: #FFFF00;
+    border-color: #000000;
+}

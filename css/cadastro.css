@@ -1,0 +1,51 @@
+/* =========================================
+   BIBLIOTHECA ATHENAE - TELA DE CADASTRO
+========================================= */
+
+/* Ajustes específicos do cadastro */
+
+.cadastro-page .login-container {
+    max-width: 500px;
+}
+
+.cadastro-page .login-card {
+    padding: 40px 45px;
+}
+
+.cadastro-page .login-header {
+    margin-bottom: 25px;
+}
+
+.cadastro-page .login-form {
+    gap: 16px;
+}
+
+/* Textos auxiliares */
+
+.cadastro-page .form-group small {
+    color: #69665E;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/* Modo escuro */
+
+body.dark-theme.cadastro-page .form-group small {
+    color: #D0D5CA;
+}
+
+/* Alto contraste */
+
+body.high-contrast.cadastro-page .form-group small {
+    color: #000000;
+}
+
+/* Responsividade */
+
+@media (max-width: 576px) {
+
+    .cadastro-page .login-card {
+        padding: 30px 22px;
+    }
+
+}

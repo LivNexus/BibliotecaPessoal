@@ -512,3 +512,120 @@ body.high-contrast .accessibility-panel button[aria-pressed="true"] {
         padding: 18px;
     }
 }
+
+/* =====================================
+   ADICIONAR LIVRO - MODO ESCURO
+===================================== */
+
+/* Cartão principal */
+
+body.dark-theme .form-section {
+    background-color: #2B332D;
+    color: #F2EBDD;
+    border-color: #BFA875;
+}
+
+/* Título e textos */
+
+body.dark-theme .form-section h2 {
+    color: #E5D5AF;
+}
+
+body.dark-theme .form-section p {
+    color: #D0D5CA;
+}
+
+body.dark-theme .form-section label {
+    color: #F2EBDD;
+}
+
+/* Campos do formulário */
+
+body.dark-theme .form-section input,
+body.dark-theme .form-section select,
+body.dark-theme .form-section textarea {
+    background-color: #222923;
+    color: #F2EBDD;
+    border-color: #899785;
+}
+
+/* Texto de orientação dos campos */
+
+body.dark-theme .form-section input::placeholder,
+body.dark-theme .form-section textarea::placeholder {
+    color: #C5CBBF;
+    opacity: 1;
+}
+
+/* Botão cadastrar */
+
+body.dark-theme .form-section .add-button {
+    background-color: #566448;
+    color: #FFFFFF;
+    border-color: #899785;
+}
+
+/* Botão limpar */
+
+body.dark-theme .form-section .cancel-button {
+    background-color: transparent;
+    color: #F2EBDD;
+    border-color: #A5AD9B;
+}
+
+
+/* =====================================
+   ADICIONAR LIVRO - ALTO CONTRASTE
+===================================== */
+
+/* Cartão principal */
+
+body.high-contrast .form-section {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+/* Títulos, textos e rótulos */
+
+body.high-contrast .form-section h2,
+body.high-contrast .form-section p,
+body.high-contrast .form-section label {
+    color: #000000;
+}
+
+/* Campos */
+
+body.high-contrast .form-section input,
+body.high-contrast .form-section select,
+body.high-contrast .form-section textarea {
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+/* Placeholder */
+
+body.high-contrast .form-section input::placeholder,
+body.high-contrast .form-section textarea::placeholder {
+    color: #333333;
+    opacity: 1;
+}
+
+/* Botões */
+
+body.high-contrast .form-section .add-button,
+body.high-contrast .form-section .cancel-button {
+    background-color: #000000;
+    color: #FFFFFF;
+    border: 2px solid #000000;
+}
+
+/* Foco dos campos */
+
+body.high-contrast .form-section input:focus-visible,
+body.high-contrast .form-section select:focus-visible,
+body.high-contrast .form-section textarea:focus-visible {
+    outline: 4px solid #0000FF;
+    outline-offset: 3px;
+}
